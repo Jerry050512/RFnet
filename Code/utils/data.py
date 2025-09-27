@@ -85,11 +85,9 @@ def randomPeper(img):
 class SalObjDataset(data.Dataset):
     def __init__(self, image_root, gt_root,depth_root, trainsize):
         self.trainsize = trainsize
-        self.images = [image_root + f for f in os.listdir(image_root) if f.endswith('.jpg')]
-        self.gts = [gt_root + f for f in os.listdir(gt_root) if f.endswith('.jpg')
-                    or f.endswith('.png')]
-        self.depths=[depth_root + f for f in os.listdir(depth_root) if f.endswith('.bmp')
-                    or f.endswith('.png')]
+        self.images = [image_root + f for f in os.listdir(image_root) if f.endswith('.bmp')]
+        self.gts = [gt_root + f for f in os.listdir(gt_root) if f.endswith('.png')]
+        self.depths=[depth_root + f for f in os.listdir(depth_root) if f.endswith('.tiff')]
         self.images = sorted(self.images)
         self.gts = sorted(self.gts)
         self.depths=sorted(self.depths)
@@ -404,11 +402,9 @@ def get_loader_var_unlabel(image_root, gt_root,depth_root, batchsize, trainsize,
 class test_dataset:
     def __init__(self, image_root, gt_root,depth_root, testsize):
         self.testsize = testsize
-        self.images = [image_root + f for f in os.listdir(image_root) if f.endswith('.jpg')]
-        self.gts = [gt_root + f for f in os.listdir(gt_root) if f.endswith('.jpg')
-                       or f.endswith('.png')]
-        self.depths=[depth_root + f for f in os.listdir(depth_root) if f.endswith('.bmp')
-                    or f.endswith('.png')]
+        self.images = [image_root + f for f in os.listdir(image_root) if f.endswith('.bmp')]
+        self.gts = [gt_root + f for f in os.listdir(gt_root) if f.endswith('.png')]
+        self.depths=[depth_root + f for f in os.listdir(depth_root) if f.endswith('.tiff')]
         self.images = sorted(self.images)
         self.gts = sorted(self.gts)
         self.depths=sorted(self.depths)
@@ -426,18 +422,17 @@ class test_dataset:
 
     def load_data(self):
         image = self.rgb_loader(self.images[self.index])
+        image_for_post=image
         image = self.transform(image).unsqueeze(0)
         gt = self.binary_loader(self.gts[self.index])
         depth=self.binary_loader(self.depths[self.index])
         depth=self.depths_transform(depth).unsqueeze(0)
         name = self.images[self.index].split('/')[-1]
-        image_for_post=self.rgb_loader(self.images[self.index])
-        image_for_post=image_for_post.resize(gt.size)
-        if name.endswith('.jpg'):
-            name = name.split('.jpg')[0] + '.png'
+        if name.endswith('.bmp'):
+            name = name.split('.bmp')[0] + '.png'
         self.index += 1
         self.index = self.index % self.size
-        return image, gt,depth, name,np.array(image_for_post)
+        return image, gt,depth, name,image_for_post
 
     def rgb_loader(self, path):
         with open(path, 'rb') as f:
